@@ -8,6 +8,7 @@ from src.brand import active_brand
 from src.core.orchestrator import WorkflowOrchestrator
 from src.providers.llm import GeminiProvider
 from src.providers.news import GeminiNewsProvider, PerplexityNewsProvider
+from src.providers.news_assembly import build_news_providers
 from src.providers.tts import VOICEVOXProvider
 from src.providers.twitter import TwitterClient
 from src.services.image_generation import ZImageTurboService
@@ -340,17 +341,9 @@ def _speaker_aliases(speakers) -> dict[str, List[str]]:
 
 
 def _build_news_providers(config, gemini_model: str) -> List:
-    providers = []
-    if config and config.perplexity and config.perplexity.enabled:
-        providers.append(
-            PerplexityNewsProvider(
-                model=config.perplexity.model,
-                temperature=config.perplexity.temperature,
-                max_tokens=config.perplexity.max_tokens,
-                search_recency_filter=config.perplexity.search_recency_filter,
-            )
-        )
-    else:
-        providers.append(PerplexityNewsProvider())
-    providers.append(GeminiNewsProvider(model=gemini_model))
-    return providers
+    return build_news_providers(
+        config,
+        gemini_model,
+        perplexity_provider=PerplexityNewsProvider,
+        gemini_provider=GeminiNewsProvider,
+    )
