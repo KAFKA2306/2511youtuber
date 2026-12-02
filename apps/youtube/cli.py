@@ -27,7 +27,6 @@ from src.steps.twitter import TwitterPoster
 from src.steps.video import VideoRenderer
 from src.steps.youtube import YouTubeUploader
 from src.utils.config import Config, VideoIntroOutroConfig
-from src.utils.discord import post_run_summary
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -60,11 +59,7 @@ def run(*, news_query: str | None = None, force_dry_run: bool = False) -> int:
     steps = _build_steps(config, run_id, run_dir)
     orchestrator = WorkflowOrchestrator(run_id=run_id, steps=steps, run_dir=run_dir)
 
-    try:
-        result = orchestrator.execute()
-    finally:
-        if "collect_news" in orchestrator.state.outputs:
-            post_run_summary(run_id, orchestrator.state.outputs)
+    result = orchestrator.execute()
 
     logger.info(
         "Workflow finished status=%s duration_seconds=%.2f outputs=%s errors=%s",

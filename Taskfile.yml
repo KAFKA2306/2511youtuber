@@ -22,12 +22,11 @@ tasks:
       - task status
 
   up:
-    desc: Start all services (Aim, Voicevox, Discord)
+    desc: Start all services (Aim, Voicevox)
     aliases: [start]
     cmds:
       - nohup bash scripts/start_aim.sh >/dev/null 2>&1 &
       - nohup bash scripts/voicevox_manager.sh start >/dev/null 2>&1 &
-      - nohup uv run python scripts/discord_news_bot.py >/dev/null 2>&1 &
       - sleep 2
       - echo "✅ Services started"
 
@@ -37,14 +36,13 @@ tasks:
     cmds:
       - pkill -f "aim up" || true
       - bash scripts/voicevox_manager.sh stop || true
-      - pkill -f "discord_news_bot" || true
       - echo "✅ Services stopped"
 
   status:
     desc: Check all services status
     aliases: [s]
     cmds:
-      - echo "=== Processes ===" && ps aux | grep -E "(aim|voicevox|discord_news_bot)" | grep -v grep || echo "None"
+      - echo "=== Processes ===" && ps aux | grep -E "(aim|voicevox)" | grep -v grep || echo "None"
       - echo "=== Docker ===" && docker ps | grep voicevox || echo "Voicevox not running"
       - echo "=== Cron ===" && crontab -l || echo "No cron"
     silent: true
